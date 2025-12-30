@@ -1,16 +1,67 @@
-# untitled
+# Photo Clusters (Flutter + AI / ML Kit)
 
-A new Flutter project.
+Flutter-приложение, которое получает доступ к галерее устройства, **кластеризует фото в смысловые группы** и позволяет просматривать фото внутри кластера.
 
-## Getting Started
+В этой версии есть два режима кластеризации:
+- **AI (ML Kit Image Labeling)** — группировка по содержимому (лейблы: Food, Sky, Person, Text и т.д.)
+- **Time (sessions)** — группировка по времени (сессии по разрывам)
 
-This project is a starting point for a Flutter application.
+---
 
-A few resources to get you started if this is your first Flutter project:
+## Что сделано
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+- Доступ к галерее (Android/iOS)
+- Список кластеров (обложка + название + количество фото)
+- Экран кластера (сетка фото)
+- Переключатель режимов кластеризации (AI / Time)
+- Прогресс обработки (AI анализ)
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+---
+
+## Технологии
+
+- Flutter (Dart 3.3+)
+- `photo_manager` — доступ к галерее
+- `photo_manager_image_provider` — быстрые превью
+- `google_mlkit_image_labeling` — AI лейблы (на устройстве)
+- `intl` — форматирование дат/времени
+
+---
+
+## Принцип кластеризации (важно)
+
+### 1) Time clustering (Event Sessions)
+Базовый алгоритм:
+1. Загружаем последние фото из альбома “All/Recent”
+2. Сортируем по времени создания (новые → старые)
+3. Склеиваем в кластер, пока разрыв между соседними фото ≤ **3 часа**
+4. Маленькие кластеры (< 3 фото) склеиваются с предыдущим, если они в тот же день
+
+**Почему это осмысленно:** фото обычно делаются сериями вокруг одного события.
+
+Файл: `lib/services/clustering.dart` → `clusterByTime(...)`
+
+---
+
+### 2) AI clustering (ML Kit Labels)
+Алгоритм устроен так, чтобы кластеры были **смысловые**, но не смешивали разные события:
+
+1) Сначала делим фото на **временные сессии** (разрыв ≤ 3 часа), чтобы не смешивать “разные дни/события”.
+
+2) Внутри каждой сессии для каждого фото получаем **лейблы ML Kit** и берём “лучший” (самая высокая уверенность).
+
+3) Группируем фото по лейблу:
+- `Food`, `Text`, `Sky`, `Person`, и т.д.
+- маленькие группы (< 2 фото) отправляем в **“Разное”**
+
+Файлы:
+- `lib/services/labeling_service.dart`
+- `lib/services/clustering.dart` → `clusterByAi(...)`
+
+---
+
+## Установка и запуск
+
+### 1) Установить зависимости
+```bash
+flutter pub get
