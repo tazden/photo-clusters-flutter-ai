@@ -1,0 +1,23 @@
+name: photo_clusters_flutter_ai
+description: Photo Clusters - Flutter version with AI (ML Kit) content clustering
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  photo_manager: ^3.8.2
+  photo_manager_image_provider: ^2.2.0
+  google_mlkit_image_labeling: ^0.14.1
+  intl: ^0.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
